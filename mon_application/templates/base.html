@@ -9,11 +9,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
 
+
     {% bootstrap_css %}
 
     {% bootstrap_javascript %}
 
     {% block title %} App Sante Thies {% endblock %}
+    {% block extra_head %}{% endblock %}
+
 </head>
 <body>
     {% block content %}
