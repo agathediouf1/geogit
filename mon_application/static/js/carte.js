@@ -1,10 +1,4 @@
 
-
-
-
-
-
-
 const legend = L.control({ position: 'bottomright' });
 
 legend.onAdd = function (map) {
@@ -65,11 +59,42 @@ const styleFunction = (feature) => {
     };
 };
 
+// Style des limites communales
+const styleCommune = {
+    color: '#333',
+    weight: 2,
+    fillColor: '#3388ff',
+    fillOpacity: 0.08
+};
+
 
 window.addEventListener('map:init', function(e) {
     const map = e.detail.map;
     const lc = map.layerscontrol;
-    // Initialisation de la carte
+
+    // ---------- Limites des communes ----------
+    fetch("/communes_geojson")
+    .then(response => {
+      if (!response.ok) throw new Error("Erreur HTTP");
+      return response.json();
+    })
+    .then(data => {
+      const communes = L.geoJSON(data, {
+                style: styleCommune,
+                onEachFeature: function (feature, layer) {
+                    const nom = feature.properties.nom;
+                    const nb = feature.properties.nb;
+                    layer.bindTooltip(nom, { sticky: true });
+                    layer.bindPopup(`<b>${nom}</b><br>${nb} établissement(s)`);
+                }
+      });
+        communes.addTo(map);
+        communes.bringToBack();   // les communes restent sous les établissements
+        lc.addOverlay(communes, 'Communes');
+    })
+
+
+    // ---------- Établissements ----------
     fetch("/etablissements_geojson")
     .then(response => {
       if (!response.ok) throw new Error("Erreur HTTP");
@@ -82,7 +107,8 @@ window.addEventListener('map:init', function(e) {
                     },
                 onEachFeature: function (feature, layer) {
                     const nom = feature.properties.nom;
-                    layer.bindPopup(`<b>${nom}</b>`);
+                    const categorie = feature.properties.categorie_nom;
+                    layer.bindPopup(`<b>${nom}</b><br>${categorie}`);
                 }
     });
         etaBlissement.addTo(map)
