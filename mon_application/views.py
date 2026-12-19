@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from django.shortcuts import render
 from .models import Etablissement
 from .forms import EtablissementModelForm
@@ -13,6 +14,9 @@ def etablissements_List(request):
     etablissements = Etablissement.objects.all()
     return render(request, 'etablissement_list.html', {'etablissements': etablissements})
 
+def carte(request):
+    return render(request, 'carte.html')
+
 
 def detail_etablissement(request, id):
     etablissement = Etablissement.objects.get(id=id)
@@ -23,7 +27,7 @@ def detail_etablissement(request, id):
 def home (request):
     return render(request,'home.html')
 
-#def  creer_etablissement(request):
+def  creer_etablissement(request):
     if request.method == 'POST' :
         form = EtablissementForm(request.POST)
         if form.Is_valid() :
@@ -34,7 +38,7 @@ def home (request):
             return redirect('etablissement_list')
     else:
         form = EtablissementForm()
-    return render(request, 'creer_etablissement.html', {'form': form})#
+    return render(request, 'creer_etablissement.html', {'form': form})
 def  creer_etablissement(request):
     if request.method == 'POST' :
         form = EtablissementModelForm(request.POST)
@@ -53,10 +57,10 @@ def  creer_etablissement(request):
 
 
 
-def map_view(request):
-    # Limites des communes en GeoJSON
-    communes = Commune.objects.exclude(poly__isnull=True).annotate(nb=Count("etablissements"))
-    communes_geojson = {
+'''def map_view(request):
+     Limites des communes en GeoJSON
+     communes = Commune.objects.exclude(poly__isnull=True).annotate(nb=Count("etablissements"))
+     communes_geojson = {
         "type": "FeatureCollection",
         "features": [
             {
@@ -90,4 +94,29 @@ def map_view(request):
     return render(request, "map.html", {
         "communes": communes_geojson,
         "etablissements": etabs_geojson,
+    })'''
+def geojson_data(resquest):
+    geojson={
+        "type": "FeatureCollection",
+        "features": []
+    }
+    etablissements = Etablissement.objects.select_related('categorie').all()
+
+    for eta  in etablissements:
+        geojson['features'].append({
+            "type": "Feature",
+            "properties": {
+               
+                "nom": eta.nom,
+                "categorie_nom": eta.categorie.nom,
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [eta.geom.x, eta.geom.y] 
+            }
+            })
+    return JsonResponse(geojson,json_dumps_params={
+    'ensure_ascii': False
     })
+def carte(request):
+    return render(request, 'carte.html')

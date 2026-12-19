@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load leaflet_tags %}
+{% load static %}
+
+
+
+{% block title %}
+Carte
+{% endblock %}
+
+{% block head %}
+    {% leaflet_css %}
+    {% leaflet_js %}
+
+{% endblock %}
+
+
+{% block content %}
+
+
+
+
+    <div class="container">
+            <script src="{% static 'js/carte.js' %}"></script>
+
+        <h1>Carte</h1>
+        <div id="carte" style="height: 500px;">
+            {% leaflet_map "carte" %}
+        </div>
+    </div>
+{% endblock %}
+    

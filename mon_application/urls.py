@@ -27,5 +27,8 @@ urlpatterns = [
    path('etablissements/', views.etablissements_List, name='etablissement_list'),
    path('detail_etablissement/<int:id>/', views.detail_etablissement, name="detail_etablissement"),
    path('creer_etablissement/', views.creer_etablissement, name='creer_etablissement'),
-   path('map/', views.map_view, name='map'),
+   #path('map/', views.map_view, name='map'),
+   path('carte/', views.carte, name='carte'),
+   path('etablissements_geojson',views.geojson_data,name='etablissements_geojson'),
+
 ]
